@@ -27,5 +27,9 @@ public class User
     [StringLength(20)]
     public string Role { get; set; } = "Customer";
 
+    public int FailedLoginAttempts { get; set; } = 0;
+
+    public DateTime? LockoutEndUtc { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 }

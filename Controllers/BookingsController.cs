@@ -143,6 +143,7 @@ public class BookingsController : Controller
             Adults = model.Adults,
             Children = model.Children,
             Guests = model.Adults + model.Children,
+            SpecialRequests = model.SpecialRequests,
             TotalAmount = total,
             Status = "Pending",
             PendingExpiresAt = DateTime.Now.AddMinutes(15),

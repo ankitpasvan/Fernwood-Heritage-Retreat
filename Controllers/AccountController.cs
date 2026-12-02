@@ -15,6 +15,9 @@ public class AccountController : Controller
     private readonly ApplicationDbContext _context;
     private readonly PasswordHasher<User> _passwordHasher = new PasswordHasher<User>();
 
+    private const int MaxFailedLogins = 5;
+    private static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);
+
     public AccountController(ApplicationDbContext context)
     {
         _context = context;
@@ -88,12 +91,45 @@ public class AccountController : Controller
 
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == model.Email);
 
+        if (user != null && user.LockoutEndUtc != null && user.LockoutEndUtc > DateTime.UtcNow)
+        {
+            ModelState.AddModelError(string.Empty, $"Too many failed login attempts. Try again after {user.LockoutEndUtc.Value.ToLocalTime():hh:mm tt}.");
+            ViewData["ReturnUrl"] = returnUrl;
+            return View(model);
+        }
+
         if (user == null ||
             _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, model.Password) != PasswordVerificationResult.Success)
         {
-            ModelState.AddModelError(string.Empty, "Invalid email or password.");
+            if (user != null)
+            {
+                user.FailedLoginAttempts++;
+                if (user.FailedLoginAttempts >= MaxFailedLogins)
+                {
+                    user.LockoutEndUtc = DateTime.UtcNow.Add(LockoutDuration);
+                    user.FailedLoginAttempts = 0;
+                    await _context.SaveChangesAsync();
+                    ModelState.AddModelError(string.Empty, "Too many failed login attempts. Your account is locked for 15 minutes.");
+                }
+                else
+                {
+                    await _context.SaveChangesAsync();
+                    ModelState.AddModelError(string.Empty, "Invalid email or password.");
+                }
+            }
+            else
+            {
+                ModelState.AddModelError(string.Empty, "Invalid email or password.");
+            }
             ViewData["ReturnUrl"] = returnUrl;
             return View(model);
+        }
+
+        if (user.FailedLoginAttempts != 0 || user.LockoutEndUtc != null)
+        {
+            user.FailedLoginAttempts = 0;
+            user.LockoutEndUtc = null;
+            await _context.SaveChangesAsync();
         }
 
         var claims = new List<Claim>

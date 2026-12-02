@@ -43,6 +43,14 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 
 var app = builder.Build();
 
+// Apply any pending EF Core migrations at startup so a fresh deploy
+// (e.g. Render against Azure SQL) picks up schema changes automatically.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    db.Database.Migrate();
+}
+
 // Forwarded headers must run before UseHttpsRedirection (Render TLS termination).
 app.UseForwardedHeaders();
 

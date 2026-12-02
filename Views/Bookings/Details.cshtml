@@ -76,6 +76,13 @@
                                     <th>Guests</th>
                                     <td>@Model.Adults adult(s), @Model.Children children (@Model.Guests total)</td>
                                 </tr>
+                                @if (!string.IsNullOrWhiteSpace(Model.SpecialRequests))
+                                {
+                                    <tr>
+                                        <th>Special requests</th>
+                                        <td>@Model.SpecialRequests</td>
+                                    </tr>
+                                }
                                 <tr>
                                     <th>Total amount</th>
                                     <td><strong>₹@Model.TotalAmount.ToString("N0")</strong></td>

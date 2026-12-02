@@ -30,6 +30,9 @@ public class Booking
 
     public int Guests { get; set; } = 2;
 
+    [StringLength(500)]
+    public string? SpecialRequests { get; set; }
+
     [Required]
     [Column(TypeName = "decimal(10,2)")]
     public decimal TotalAmount { get; set; }

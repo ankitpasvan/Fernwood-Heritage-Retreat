@@ -21,6 +21,10 @@ public class BookingCreateViewModel
 
     public int Guests => Adults + Children;
 
+    [StringLength(500)]
+    [Display(Name = "Special requests (optional)")]
+    public string? SpecialRequests { get; set; }
+
     // Assigned room (filled on the confirm page; re-checked on submit).
     public int RoomId { get; set; }
 
